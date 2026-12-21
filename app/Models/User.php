@@ -1,0 +1,14 @@
+<?php
+namespace App\\Models;
+use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;
+use Illuminate\\Foundation\\Auth\\User as Authenticatable;
+use Laravel\\Sanctum\\HasApiTokens;
+use Illuminate\\Notifications\\Notifiable;
+class User extends Authenticatable {
+    use HasApiTokens, HasFactory, Notifiable;
+    protected $fillable = ['name','email','password','total_xp','streak','lives','last_life_refill_at'];
+    protected $hidden = ['password','remember_token'];
+    protected function casts(): array { return ['email_verified_at'=>'datetime','password'=>'hashed','last_life_refill_at'=>'datetime']; }
+    public function progress() { return $this->hasMany(PracticeProgress::class); }
+    public function conversations() { return $this->hasMany(AiConversation::class); }
+}
