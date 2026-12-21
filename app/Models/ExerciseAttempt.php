@@ -1,6 +1,6 @@
 <?php
-namespace App\\Models;
-use Illuminate\\Database\\Eloquent\\Model;
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
 class ExerciseAttempt extends Model {
     protected $fillable = ['user_id','practice','difficulty','question','options','correct_answer','points','expires_at','answered_at','is_correct'];
     protected $hidden = ['correct_answer'];
