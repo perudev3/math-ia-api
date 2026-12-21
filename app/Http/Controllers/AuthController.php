@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 class AuthController extends Controller {
  public function register(Request $request) {
-  $data=$request->validate(['name'=>'required|string|max:120','email'=>'required|email:rfc,dns|max:190|unique:users,email','password'=>'required|string|min:8|confirmed']);
+  $data=$request->validate(['name'=>'required|string|max:120','email'=>'required|email|max:190|unique:users,email','password'=>'required|string|min:8|confirmed']);
   $user=User::create($data + ['last_life_refill_at'=>now()]);
   return response()->json(['data'=>['user'=>$user,'token'=>$user->createToken('math-ia-mobile')->plainTextToken]],201);
  }
