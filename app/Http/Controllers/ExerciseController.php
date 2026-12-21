@@ -31,7 +31,10 @@ class ExerciseController extends Controller {
    if($correct) {
     $points=$attempt->points; $user->increment('total_xp',$points);
     $progress=PracticeProgress::firstOrCreate(['user_id'=>$user->id,'practice'=>$attempt->practice]);
-    $progress->increment('completed_exercises'); $progress->increment('total_points',$points);
+    $progress->increment('completed_exercises'); $progress->increment('total_points',$points); $progress->refresh(); $progress->update(['level'=>intdiv($progress->completed_exercises,5)+1]);
+    $today=now()->toDateString(); $last=$user->last_activity_at?->toDateString();
+    $streak=$last===$today ? $user->streak : (($last===now()->subDay()->toDateString()) ? $user->streak+1 : 1);
+    $user->forceFill(['streak'=>$streak,'last_activity_at'=>now()])->save();
    } else {
     $points=0; $user->decrement('lives'); $user->refresh();
    }
