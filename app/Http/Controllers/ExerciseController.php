@@ -7,8 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class ExerciseController extends Controller {
  public function store(Request $request, ExerciseGenerator $generator) {
-  $data=$request->validate(['practice'=>'required|string|in:sumas,restas,multiplicaciones,divisiones','difficulty'=>'nullable|integer|min:1|max:10']);
-  $user=$request->user(); if($user->lives<1) return response()->json(['message'=>'No tienes vidas disponibles.'],429);
+  $data=$request->validate(['practice'=>'required|string|in:sumas,restas,multiplicaciones,divisiones,series,mixto','difficulty'=>'nullable|integer|min:1|max:10']);
+  $user=$request->user();
+  if (!$user->last_life_refill_at) { $user->forceFill(['last_life_refill_at'=>now()])->save(); }
+  elseif ($user->lives < 3) { $refills=(int) floor($user->last_life_refill_at->diffInMinutes(now()) / 60); if ($refills > 0) { $user->forceFill(['lives'=>min(3,$user->lives+$refills),'last_life_refill_at'=>$user->last_life_refill_at->addHours($refills)])->save(); } }
+  if($user->lives<1) return response()->json(['message'=>'No tienes vidas disponibles. Vuelve a intentarlo cuando se recargue una vida.'],429);
   $exercise=$generator->generate($data['practice'],$data['difficulty']??1);
   $attempt=ExerciseAttempt::create(['user_id'=>$user->id,'practice'=>$exercise['practice'],'difficulty'=>$data['difficulty']??1,'question'=>$exercise['question'],'options'=>$exercise['options'],'correct_answer'=>$exercise['answer'],'points'=>20,'expires_at'=>now()->addMinutes(20)]);
   return response()->json(['data'=>['id'=>$attempt->id,'question'=>$attempt->question,'options'=>$attempt->options,'points'=>20]],201);
